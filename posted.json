@@ -781,7 +781,15 @@
       "status": "posted"
     },
     "title": "Groups and Times Tables with Mei and Amina | Multiplication for Kids",
-    "topic": "multiplication"
+    "topic": "multiplication",
+    "youtube": {
+      "id": "6b15ce0137b636f583fb3974",
+      "ids": [
+        "6b15ce0137b636f583fb3974",
+        "6b15ce04083dff6f3f72b6a9"
+      ],
+      "status": "posted"
+    }
   },
   "_last_run": "2026-12-06"
 }
