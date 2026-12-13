@@ -4,6 +4,7 @@ Everything is built from the lesson itself (topic, kids' names, tags), so no
 one writes captions by hand. Same lesson -> same text (crc32, not random).
 """
 import json
+import re
 import zlib
 from pathlib import Path
 
@@ -72,12 +73,38 @@ def _info(lesson):
     return TOPIC_INFO.get(lesson.get("topic"), FALLBACK)
 
 
+STOPWORDS = {"a", "an", "the", "and", "or", "with", "of", "for", "to", "in", "on", "at", "by", "from",
+             "is", "are", "it", "its", "this", "that", "let", "lets", "let's", "us", "our", "we", "you",
+             "your", "my", "me", "how", "what", "can", "do", "does", "part"}
+
+
+def title_keywords(title, n=3):
+    """The first `n` keywords of a video title: the words of the main title (before any '|', '(' or ':'),
+    skipping filler words like 'the' and 'and' and bare numbers (a hashtag cannot be only digits). Example: 'Baby Animals Names | Song for Kids' ->
+    ['Baby', 'Animals', 'Names']."""
+    main = re.split(r"\s[|\-\u2013\u2014]\s|[(:]", title)[0]
+    out = []
+    for raw in re.findall(r"[A-Za-z0-9']+", main):
+        w = raw.strip("'")
+        if (w and not w.isdigit() and w.lower() not in STOPWORDS
+                and w.lower() not in {x.lower() for x in out}):
+            out.append(w)
+        if len(out) == n:
+            break
+    return out
+
+
+def keyword_tags(title, n=3):
+    return ["#" + re.sub(r"[^a-z0-9]", "", w.lower()) for w in title_keywords(title, n)]
+
+
 def hashtags(lesson, n):
+    """The title's first three keywords always come first, then the topic and common tags."""
     seen, out = set(), []
-    for tag in _info(lesson)["tags"] + COMMON_TAGS:
-        if tag not in seen:
+    for tag in keyword_tags(lesson["title"]) + ["#" + t for t in _info(lesson)["tags"] + COMMON_TAGS]:
+        if tag not in seen and len(tag) > 1:
             seen.add(tag)
-            out.append("#" + tag)
+            out.append(tag)
     return out[:n]
 
 
@@ -94,8 +121,10 @@ def youtube(lesson):
     info = _info(lesson)
     names = " and ".join(kid_names(lesson)) or "our friends"
     tags = hashtags(lesson, 8)  # YouTube ignores hashtags if there are more than 15
+    keywords = " ".join(title_keywords(lesson["title"]))  # first three title keywords open the description
+    opening = f"{keywords}: {lesson.get('description', '')}".strip() if keywords else lesson.get("description", "")
     description = "\n".join([
-        lesson.get("description", ""),
+        opening,
         "",
         "In this video:",
         f"• {names} practice {info['skill']}",
@@ -108,9 +137,9 @@ def youtube(lesson):
         "",
         "For parents: no violence or scary content. The voice is computer-generated.",
     ])
-    keywords = list(lesson.get("tags", [])) + [t[1:] for t in tags]
+    search_tags = list(lesson.get("tags", [])) + [t[1:] for t in tags]
     return {"title": lesson["title"][:100], "description": description,
-            "tags": list(dict.fromkeys(keywords))}
+            "tags": list(dict.fromkeys(search_tags))}
 
 
 def tiktok(lesson):
