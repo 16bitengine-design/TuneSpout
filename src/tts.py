@@ -12,9 +12,10 @@ from math import gcd
 import numpy as np
 
 SR = 24000
-# Highest pitch shift allowed. 1.0 = Kokoro's own natural voice. Raise it only if you want
-# younger voices (e.g. VOICE_MAX_PITCH=1.15); above ~1.15 speech starts to sound mechanical.
-MAX_PITCH = float(os.environ.get("VOICE_MAX_PITCH", "1.10"))
+# Highest pitch shift allowed. 1.0 = Kokoro's own natural voice. Each character sets its own
+# pitch in cast.py (mostly 1.05-1.10); only the youngest boy voice goes higher. Above ~1.2 speech
+# starts to sound mechanical.
+MAX_PITCH = float(os.environ.get("VOICE_MAX_PITCH", "1.20"))
 FADE = int(0.015 * SR)       # 15 ms fade in/out: no clicks at the edges of a line
 JOIN_GAP = int(0.10 * SR)    # a short natural breath between sentences inside one line
 

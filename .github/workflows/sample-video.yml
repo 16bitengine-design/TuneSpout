@@ -1,0 +1,62 @@
+name: Sample video with real voice (does NOT post anywhere)
+
+# Run by hand: Actions -> "Sample video with real voice" -> Run workflow.
+# Builds one lesson with the real Kokoro voices plus a short sample of every character voice,
+# and keeps them as a downloadable artifact for 7 days. No secrets are used and nothing is posted.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Lesson topic"
+        type: choice
+        default: babyanimals
+        options: [counting, addition, subtraction, multiplication, division, plurals, sports, teamscore, fairplay, animalsounds, babyanimals, phonics, spelling, planning, kindwords, findingout, leadership, reporting]
+      max_pitch:
+        description: "Highest voice pitch shift (1.0 = Kokoro's plain natural sound; 1.20 = default ceiling)"
+        type: string
+        default: "1.20"
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VOICE_MAX_PITCH: ${{ inputs.max_pitch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Remember the Kokoro voice model between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-model-v1
+      - name: System packages (ffmpeg, espeak for Kokoro, fonts)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+      - name: Python packages
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Voice samples for every character
+        run: python tools/voice_samples.py
+      - name: Jomo voice options to compare
+        run: python tools/jomo_voice_options.py
+      - name: Build one short lesson video with the real voice
+        run: |
+          python src/generate_lesson.py --topic "${{ inputs.topic }}" --seed 3 --minutes 1 --out out/lesson.json
+          python src/make_video.py out/lesson.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-video-and-voices
+          path: |
+            out/video.mp4
+            out/meta.json
+            out/tiktok.json
+            out/voice_samples/
+            out/jomo_options/
+          retention-days: 7

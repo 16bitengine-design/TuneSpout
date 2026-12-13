@@ -73,12 +73,14 @@ def test_pitch_is_capped_and_resampled_cleanly():
     tone = np.sin(2 * np.pi * 220 * t).astype(np.float32)
     out = tts._pitch_up(tone, 1.10)
     assert abs(len(out) - len(tone) / 1.10) < 5
-    assert tts.MAX_PITCH <= 1.15
+    assert tts.MAX_PITCH <= 1.20  # above this speech turns mechanical
     quiet = tts.speak("hello there", pitch=1.5, fake=True)  # fake mode: just must not fail on big pitch
     assert quiet.dtype == np.float32
     from characters.cast import CAST_ANIMALS, CAST_KIDS
     for who in list(CAST_KIDS) + list(CAST_ANIMALS.values()):
         assert who["voice"][2] <= tts.MAX_PITCH
+        if who["name"] != "Jomo":  # only the youngest boy voice goes above 1.10
+            assert who["voice"][2] <= 1.10
 
 
 def test_title_keywords_open_description_and_are_first_hashtags():
