@@ -12,9 +12,9 @@ on:
         default: babyanimals
         options: [counting, addition, subtraction, multiplication, division, plurals, sports, teamscore, fairplay, animalsounds, babyanimals, phonics, spelling, planning, kindwords, findingout, leadership, reporting]
       max_pitch:
-        description: "Highest voice pitch shift (1.0 = Kokoro's plain natural sound, 1.10 = default)"
+        description: "Highest voice pitch shift (1.0 = Kokoro's plain natural sound; 1.20 = default ceiling)"
         type: string
-        default: "1.10"
+        default: "1.20"
 
 permissions:
   contents: read
@@ -44,6 +44,8 @@ jobs:
           pip install -r requirements.txt
       - name: Voice samples for every character
         run: python tools/voice_samples.py
+      - name: Jomo voice options to compare
+        run: python tools/jomo_voice_options.py
       - name: Build one short lesson video with the real voice
         run: |
           python src/generate_lesson.py --topic "${{ inputs.topic }}" --seed 3 --minutes 1 --out out/lesson.json
@@ -56,4 +58,5 @@ jobs:
             out/meta.json
             out/tiktok.json
             out/voice_samples/
+            out/jomo_options/
           retention-days: 7
