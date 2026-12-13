@@ -1,5 +1,5 @@
 {
-  "_note": "Single-word real-world things that must be shown as REAL PHOTOS. Add words freely. 'query' overrides the search text. Deliberately excluded for gentleness/COPPA review: snakes, spiders, sharks, crocodiles, wolves and anything on NEVER_USE (src/safety.py), e.g. the banned pig words.",
+  "_note": "Single-word real-world things that are shown as VECTOR PICTURES drawn by code (src/word_cues.py). A word is only pictured once it has a recipe in src/characters/. 'query' is no longer used. Deliberately excluded for gentleness/COPPA review: snakes, spiders, sharks, crocodiles, wolves and anything on NEVER_USE (src/safety.py), e.g. the banned pig words.",
   "irregular_plurals": {
     "mouse": "mice", "goose": "geese", "leaf": "leaves", "calf": "calves",
     "foal": "foals", "fish": "fish", "sheep": "sheep", "deer": "deer",

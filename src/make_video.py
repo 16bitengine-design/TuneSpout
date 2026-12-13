@@ -18,7 +18,7 @@ import music
 import render
 import tts
 import branding
-import real_photos
+import word_cues
 from characters.cast import voice_for
 from kids_scene import plan_positions
 from metadata import write_metadata
@@ -26,7 +26,7 @@ from safety import check_lesson
 
 FPS = 24
 SR = tts.SR
-PAUSE = 0.6
+PAUSE = 0.6  # seconds of breathing room after each line
 
 
 def mouth_envelope(audio):
@@ -41,7 +41,7 @@ def mouth_envelope(audio):
         return []
     level = np.clip(rms / (np.percentile(rms, 90) + 1e-9), 0, 1) ** 0.8
     level[level < 0.12] = 0.0
-    return [float(x) for x in np.convolve(level, [0.25, 0.5, 0.25], mode="same")]  # seconds of breathing room after each line
+    return [float(x) for x in np.convolve(level, [0.25, 0.5, 0.25], mode="same")]
 
 
 def render_episode(lesson, clips, durations, out):
@@ -55,15 +55,15 @@ def render_episode(lesson, clips, durations, out):
     wav = out / "audio.wav"
     sf.write(wav, mix, SR)
 
-    # real photos: when a lesson names something from the real world, cut to a real photo of it
-    cues, records = [], []
+    # vector pictures: when a lesson names something from the real world, cut to a clean vector drawing of it
+    cues = []
     try:
-        lex = real_photos.Lexicon.load()
-        cues = real_photos.cues_for_scenes(lesson["scenes"], durations, lex, pause=PAUSE)
-        cues, records = real_photos.prepare_cues(cues, lex, size=(render.W, render.H))
-    except Exception as err:  # photos are a bonus: never stop the daily video because of them
-        print("Real photos skipped:", err)
-        cues, records = [], []
+        lex = word_cues.Lexicon.load()
+        cues = word_cues.cues_for_scenes(lesson["scenes"], durations, lex, pause=PAUSE)
+        cues = word_cues.prepare_cues(cues, size=(render.W, render.H))
+    except Exception as err:  # pictures are a bonus: never stop the daily video because of them
+        print("Vector pictures skipped:", err)
+        cues = []
 
     mp4 = out / "video.mp4"
     cmd = [
@@ -75,12 +75,12 @@ def render_episode(lesson, clips, durations, out):
         "-c:a", "aac", "-b:a", "160k", "-shortest", str(mp4),
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    start = 0.0  # where this scene begins in the episode, so photo cues line up
+    start = 0.0  # where this scene begins in the episode, so picture cues line up
     for sc, dur in zip(lesson["scenes"], durations):
         for f in range(int(dur * FPS)):
             t = start + f / FPS
             frame = render.draw_scene(sc, f / FPS)
-            frame = real_photos.apply_cue(frame, real_photos.active_cue(cues, t), t)
+            frame = word_cues.apply_cue(frame, word_cues.active_cue(cues, t), t)
             proc.stdin.write(frame.tobytes())
         start += dur
     proc.stdin.close()
@@ -89,7 +89,6 @@ def render_episode(lesson, clips, durations, out):
 
     # automatic titles, descriptions and hashtags
     write_metadata(lesson, out)
-    real_photos.add_credits_to_meta(out / "meta.json", records)  # credits: YouTube description only
     try:
         branding.thumbnail(lesson).save(out / "thumbnail.png", optimize=True)
     except StopIteration:  # a hand-written lesson with no kids: no thumbnail
@@ -106,9 +105,9 @@ def main():
 
     lesson = json.loads(Path(args.lesson).read_text())
     check_lesson(lesson)  # raises if anything is not kid-safe
-    for sc in lesson["scenes"]:  # [[orange]] style photo tags: keep for the photos, hide from voice and captions
+    for sc in lesson["scenes"]:  # [[orange]] style tags: keep for the pictures, hide from voice and captions
         sc["_tagged"] = sc.get("line", "")
-        sc["line"] = real_photos.strip_tags(sc["line"])
+        sc["line"] = word_cues.strip_tags(sc["line"])
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -117,7 +116,7 @@ def main():
     for sc in lesson["scenes"]:
         voice, speed, pitch = (voice_for(sc.get("speaker")) or
                                (lesson.get("voice", "af_heart"), lesson.get("speed", 0.9),
-                                lesson.get("pitch", 1.2)))
+                                lesson.get("pitch", 1.08)))
         a = tts.speak(sc["line"], voice, speed, pitch, fake=args.fake_tts)
         env = mouth_envelope(a)
         if env:
