@@ -1041,7 +1041,15 @@
       "status": "posted"
     },
     "title": "Adding with Mei and Amina | Addition for Kids",
-    "topic": "addition"
+    "topic": "addition",
+    "youtube": {
+      "id": "6b1f1330cc218f1d97cdd3ba",
+      "ids": [
+        "6b1f1330cc218f1d97cdd3ba",
+        "6b1f13345764005428a25cd6"
+      ],
+      "status": "posted"
+    }
   },
   "_last_run": "2026-12-13"
 }
