@@ -166,8 +166,12 @@ def make_panel(term: str, label: str, out_path: str | Path,
             d.line([(0, y), (w, y)], fill=(126, 205, 112))
     d.ellipse([w * 0.78, h * 0.06, w * 0.78 + h * 0.16, h * 0.06 + h * 0.16], fill=(255, 223, 80))
 
-    r = min(w * 0.27, h * 0.27)
-    _draw_thing(d, term, w / 2, h * 0.40, r)
+    r = min(w * 0.29, h * 0.29)
+    ground = horizon + h * 0.02
+    from characters.animals import ANIMALS
+    if term in {a["baby"] for a in ANIMALS.values()} and term != "tadpole":
+        r *= 1.55  # baby recipes are drawn at 60% size: scale up so they fill the panel like the grown-ups
+    _draw_thing(d, term, w / 2, ground - 0.93 * r, r)  # feet on the grass line
 
     font = _font(int(ph * 0.13) * SS)
     box = d.textbbox((0, 0), label, font=font)
