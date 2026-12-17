@@ -46,7 +46,7 @@ def _get_pipe():
     global _pipe
     if _pipe is None:
         from kokoro import KPipeline  # pip install kokoro
-        _pipe = KPipeline(lang_code="a")  # American English
+        _pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")  # American English
     return _pipe
 
 
