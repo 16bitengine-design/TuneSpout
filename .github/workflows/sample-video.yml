@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 45
     env:
       VOICE_MAX_PITCH: ${{ inputs.max_pitch }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}   # optional: avoids Hugging Face rate limits
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,10 +39,8 @@ jobs:
           key: kokoro-model-v1
       - name: System packages (ffmpeg, espeak for Kokoro, fonts)
         run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
-      - name: Python packages
-        run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements.txt
+      - name: Python packages (pinned CPU torch, no unused spaCy transformer plugin)
+        run: bash tools/install_deps.sh
       - name: Voice samples for every character
         run: python tools/voice_samples.py
       - name: Jomo voice options to compare

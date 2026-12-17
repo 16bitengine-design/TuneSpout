@@ -50,6 +50,7 @@ jobs:
       CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
       CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
       CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}   # optional: avoids Hugging Face rate limits when downloading the voice model
       TOPIC: ${{ inputs.topic || 'auto' }}
       MINUTES: ${{ inputs.minutes || vars.LESSON_MINUTES || 'auto' }}   # auto = by topic; the repo variable LESSON_MINUTES can force one length
     steps:
@@ -87,11 +88,9 @@ jobs:
       - name: System packages (ffmpeg, espeak for Kokoro, fonts)
         if: steps.status.outputs.pending == 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
-      - name: Python packages (CPU-only torch keeps the download small)
+      - name: Python packages (pinned CPU torch, no unused spaCy transformer plugin)
         if: steps.status.outputs.pending == 'true'
-        run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements.txt
+        run: bash tools/install_deps.sh
       - name: Generate today's lesson (nothing is stored in the repo)
         if: steps.status.outputs.pending == 'true'
         run: python src/generate_lesson.py --topic "$TOPIC" --minutes "$MINUTES" --out out/lesson.json
