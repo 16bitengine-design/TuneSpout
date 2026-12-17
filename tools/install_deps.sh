@@ -9,7 +9,7 @@
 # good CPU torch and remove the unused plugin.
 set -euo pipefail
 
-TORCH_VERSION="${TORCH_VERSION:-2.5.1}"
+TORCH_VERSION="${TORCH_VERSION:-2.7.1}"
 
 # CPU-only torch keeps the download small
 pip install "torch==${TORCH_VERSION}" --index-url https://download.pytorch.org/whl/cpu
