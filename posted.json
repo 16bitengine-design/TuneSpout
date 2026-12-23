@@ -1328,7 +1328,14 @@
       "status": "posted"
     },
     "title": "Spelling Fun with Mei and Jomo | Spell Words for Kids",
-    "topic": "spelling"
+    "topic": "spelling",
+    "youtube": {
+      "id": "6b2c5b233bd26f9f1306c2c6",
+      "ids": [
+        "6b2c5b233bd26f9f1306c2c6"
+      ],
+      "status": "posted"
+    }
   },
   "_last_run": "2026-12-23"
 }
