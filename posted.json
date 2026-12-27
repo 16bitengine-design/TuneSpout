@@ -1437,7 +1437,15 @@
       "status": "posted"
     },
     "title": "Animal Sounds with Jomo and Mei | Animals for Kids",
-    "topic": "animalsounds"
+    "topic": "animalsounds",
+    "youtube": {
+      "id": "6b30574408ffecf39eb13c83",
+      "ids": [
+        "6b30574408ffecf39eb13c83",
+        "6b305748b240e18b872cd0a1"
+      ],
+      "status": "posted"
+    }
   },
   "_last_run": "2026-12-26"
 }
